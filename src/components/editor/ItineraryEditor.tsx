@@ -1,0 +1,123 @@
+import React, { useState } from 'react';
+import { Tab } from '@headlessui/react';
+import { ArrowLeft, MapPin, Calendar, Edit } from 'lucide-react';
+import { useItineraries } from '../../context/ItineraryContext';
+import { DayTab } from './DayTab';
+import { SpotList } from './SpotList';
+import { EditItineraryModal } from '../itinerary/EditItineraryModal';
+import { Button } from '../common/Button';
+import { formatDate, calculateDays } from '../../utils/dateUtils';
+import type { Spot } from '../../types/itinerary';
+
+interface ItineraryEditorProps {
+  itineraryId: string;
+  onBack: () => void;
+}
+
+export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
+  const { getItinerary, addSpot, updateSpot, deleteSpot, reorderSpots } = useItineraries();
+  const itinerary = getItinerary(itineraryId);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  if (!itinerary) {
+    return (
+      <div className="text-center py-16">
+        <p className="text-gray-600 mb-4">しおりが見つかりません</p>
+        <Button onClick={onBack} variant="primary">
+          一覧に戻る
+        </Button>
+      </div>
+    );
+  }
+
+  const days = calculateDays(itinerary.startDate, itinerary.endDate);
+
+  const handleAddSpot = (dayId: string, spot: Spot) => {
+    addSpot(itineraryId, dayId, spot);
+  };
+
+  const handleUpdateSpot = (dayId: string, spot: Spot) => {
+    updateSpot(itineraryId, dayId, spot);
+  };
+
+  const handleDeleteSpot = (dayId: string, spotId: string) => {
+    deleteSpot(itineraryId, dayId, spotId);
+  };
+
+  const handleReorderSpots = (dayId: string, spots: Spot[]) => {
+    reorderSpots(itineraryId, dayId, spots);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* ヘッダー */}
+      <div className="bg-white rounded-xl shadow-md p-6">
+        <button
+          onClick={onBack}
+          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4 transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          <span>一覧に戻る</span>
+        </button>
+
+        <div className="space-y-3">
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-3xl font-bold text-gray-900">{itinerary.title}</h1>
+            <button
+              onClick={() => setIsEditModalOpen(true)}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              <Edit className="w-4 h-4" />
+              編集
+            </button>
+          </div>
+          
+          <div className="flex flex-wrap gap-4 text-gray-600">
+            <div className="flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              <span>{itinerary.destination}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Calendar className="w-5 h-5" />
+              <span>
+                {formatDate(itinerary.startDate)} 〜 {formatDate(itinerary.endDate)}
+              </span>
+            </div>
+            <span className="px-3 py-1 bg-primary/10 text-primary rounded-full font-medium text-sm">
+              {days}日間
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 日程タブとスポット一覧 */}
+      <div className="bg-white rounded-xl shadow-md p-6">
+        <Tab.Group>
+          <DayTab days={itinerary.days} />
+          
+          <Tab.Panels className="mt-6">
+            {itinerary.days.map((day) => (
+              <Tab.Panel key={day.id} className="focus:outline-none">
+                <SpotList
+                  spots={day.spots}
+                  onAddSpot={(spot) => handleAddSpot(day.id, spot)}
+                  onUpdateSpot={(spot) => handleUpdateSpot(day.id, spot)}
+                  onDeleteSpot={(spotId) => handleDeleteSpot(day.id, spotId)}
+                  onReorderSpots={(spots) => handleReorderSpots(day.id, spots)}
+                />
+              </Tab.Panel>
+            ))}
+          </Tab.Panels>
+        </Tab.Group>
+      </div>
+
+      <EditItineraryModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        itinerary={itinerary}
+      />
+    </div>
+  );
+}
+
+// Made with Bob
