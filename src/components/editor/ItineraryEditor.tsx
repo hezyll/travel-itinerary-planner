@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Tab } from '@headlessui/react';
-import { ArrowLeft, MapPin, Calendar, Edit } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Edit, FileText, CheckSquare } from 'lucide-react';
 import { useItineraries } from '../../context/ItineraryContext';
 import { DayTab } from './DayTab';
 import { SpotList } from './SpotList';
+import { MemoEditor } from './MemoEditor';
+import { TodoList } from './TodoList';
 import { EditItineraryModal } from '../itinerary/EditItineraryModal';
 import { Button } from '../common/Button';
 import { formatDate, calculateDays } from '../../utils/dateUtils';
-import type { Spot } from '../../types/itinerary';
+import type { Spot, TodoItem } from '../../types/itinerary';
 
 interface ItineraryEditorProps {
   itineraryId: string;
@@ -15,9 +17,22 @@ interface ItineraryEditorProps {
 }
 
 export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
-  const { getItinerary, addSpot, updateSpot, deleteSpot, reorderSpots } = useItineraries();
+  const {
+    getItinerary,
+    addSpot,
+    updateSpot,
+    deleteSpot,
+    reorderSpots,
+    updateMemo,
+    addTodo,
+    updateTodo,
+    deleteTodo,
+    toggleTodo,
+    reorderTodos,
+  } = useItineraries();
   const itinerary = getItinerary(itineraryId);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedTab, setSelectedTab] = useState(0);
 
   if (!itinerary) {
     return (
@@ -47,6 +62,33 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
   const handleReorderSpots = (dayId: string, spots: Spot[]) => {
     reorderSpots(itineraryId, dayId, spots);
   };
+
+  const handleSaveMemo = (memo: string) => {
+    updateMemo(itineraryId, memo);
+  };
+
+  const handleAddTodo = (todo: TodoItem) => {
+    addTodo(itineraryId, todo);
+  };
+
+  const handleUpdateTodo = (todo: TodoItem) => {
+    updateTodo(itineraryId, todo);
+  };
+
+  const handleDeleteTodo = (todoId: string) => {
+    deleteTodo(itineraryId, todoId);
+  };
+
+  const handleToggleTodo = (todoId: string) => {
+    toggleTodo(itineraryId, todoId);
+  };
+
+  const handleReorderTodos = (todos: TodoItem[]) => {
+    reorderTodos(itineraryId, todos);
+  };
+
+  const totalDays = itinerary.days.length;
+  const incompleteTodos = itinerary.todos.filter((t) => !t.completed).length;
 
   return (
     <div className="space-y-6">
@@ -90,12 +132,56 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
         </div>
       </div>
 
-      {/* 日程タブとスポット一覧 */}
+      {/* メインコンテンツ */}
       <div className="bg-white rounded-xl shadow-md p-6">
-        <Tab.Group>
-          <DayTab days={itinerary.days} />
+        <Tab.Group selectedIndex={selectedTab} onChange={setSelectedTab}>
+          <Tab.List className="flex gap-2 border-b border-gray-200 mb-6">
+            {itinerary.days.map((day, index) => (
+              <Tab
+                key={day.id}
+                className={({ selected }) =>
+                  `px-4 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none ${
+                    selected
+                      ? 'bg-primary text-white'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  }`
+                }
+              >
+                {index + 1}日目
+              </Tab>
+            ))}
+            <Tab
+              className={({ selected }) =>
+                `px-4 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none flex items-center gap-2 ${
+                  selected
+                    ? 'bg-primary text-white'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                }`
+              }
+            >
+              <FileText className="w-4 h-4" />
+              メモ
+            </Tab>
+            <Tab
+              className={({ selected }) =>
+                `px-4 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none flex items-center gap-2 ${
+                  selected
+                    ? 'bg-primary text-white'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                }`
+              }
+            >
+              <CheckSquare className="w-4 h-4" />
+              Todo
+              {incompleteTodos > 0 && (
+                <span className="ml-1 px-2 py-0.5 bg-red-500 text-white text-xs rounded-full">
+                  {incompleteTodos}
+                </span>
+              )}
+            </Tab>
+          </Tab.List>
           
-          <Tab.Panels className="mt-6">
+          <Tab.Panels>
             {itinerary.days.map((day) => (
               <Tab.Panel key={day.id} className="focus:outline-none">
                 <SpotList
@@ -107,6 +193,19 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
                 />
               </Tab.Panel>
             ))}
+            <Tab.Panel className="focus:outline-none">
+              <MemoEditor memo={itinerary.memo || ''} onSave={handleSaveMemo} />
+            </Tab.Panel>
+            <Tab.Panel className="focus:outline-none">
+              <TodoList
+                todos={itinerary.todos}
+                onAddTodo={handleAddTodo}
+                onUpdateTodo={handleUpdateTodo}
+                onDeleteTodo={handleDeleteTodo}
+                onToggleTodo={handleToggleTodo}
+                onReorderTodos={handleReorderTodos}
+              />
+            </Tab.Panel>
           </Tab.Panels>
         </Tab.Group>
       </div>
