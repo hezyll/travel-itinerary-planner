@@ -135,51 +135,53 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
       {/* メインコンテンツ */}
       <div className="bg-white rounded-xl shadow-md p-6">
         <Tab.Group selectedIndex={selectedTab} onChange={setSelectedTab}>
-          <Tab.List className="flex gap-2 border-b border-gray-200 mb-6">
-            {itinerary.days.map((day, index) => (
+          <div className="border-b border-gray-200 mb-6 -mx-6 px-6 overflow-x-auto">
+            <Tab.List className="flex gap-2 min-w-max">
+              {itinerary.days.map((day, index) => (
+                <Tab
+                  key={day.id}
+                  className={({ selected }) =>
+                    `px-3 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none whitespace-nowrap ${
+                      selected
+                        ? 'bg-primary text-white'
+                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                    }`
+                  }
+                >
+                  {index + 1}日目
+                </Tab>
+              ))}
               <Tab
-                key={day.id}
                 className={({ selected }) =>
-                  `px-4 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none ${
+                  `px-3 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none flex items-center gap-1 whitespace-nowrap ${
                     selected
                       ? 'bg-primary text-white'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`
                 }
               >
-                {index + 1}日目
+                <FileText className="w-4 h-4" />
+                <span className="hidden sm:inline">メモ</span>
               </Tab>
-            ))}
-            <Tab
-              className={({ selected }) =>
-                `px-4 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none flex items-center gap-2 ${
-                  selected
-                    ? 'bg-primary text-white'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                }`
-              }
-            >
-              <FileText className="w-4 h-4" />
-              メモ
-            </Tab>
-            <Tab
-              className={({ selected }) =>
-                `px-4 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none flex items-center gap-2 ${
-                  selected
-                    ? 'bg-primary text-white'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                }`
-              }
-            >
-              <CheckSquare className="w-4 h-4" />
-              Todo
-              {incompleteTodos > 0 && (
-                <span className="ml-1 px-2 py-0.5 bg-red-500 text-white text-xs rounded-full">
-                  {incompleteTodos}
-                </span>
-              )}
-            </Tab>
-          </Tab.List>
+              <Tab
+                className={({ selected }) =>
+                  `px-3 py-2 text-sm font-medium rounded-t-lg transition-colors focus:outline-none flex items-center gap-1 whitespace-nowrap ${
+                    selected
+                      ? 'bg-primary text-white'
+                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  }`
+                }
+              >
+                <CheckSquare className="w-4 h-4" />
+                <span className="hidden sm:inline">Todo</span>
+                {incompleteTodos > 0 && (
+                  <span className="px-1.5 py-0.5 bg-red-500 text-white text-xs rounded-full">
+                    {incompleteTodos}
+                  </span>
+                )}
+              </Tab>
+            </Tab.List>
+          </div>
           
           <Tab.Panels>
             {itinerary.days.map((day) => (
