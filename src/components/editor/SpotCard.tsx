@@ -37,17 +37,21 @@ export function SpotCard({ spot, onEdit, onDelete, isDragging = false }: SpotCar
             <div className="flex items-center gap-1">
               <button
                 onClick={onEdit}
-                className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/10 rounded transition-colors"
+                className="p-2 text-gray-400 hover:text-primary hover:bg-primary/10 rounded transition-colors touch-manipulation"
                 aria-label="編集"
               >
-                <Edit className="w-4 h-4" />
+                <Edit className="w-5 h-5" />
               </button>
               <button
-                onClick={handleDelete}
-                className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleDelete();
+                }}
+                className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors touch-manipulation"
                 aria-label="削除"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-5 h-5" />
               </button>
             </div>
           </div>

@@ -79,22 +79,23 @@ function SortableSpotCard({
               <div className="flex items-center gap-1">
                 <button
                   onClick={onEdit}
-                  className="p-1.5 text-gray-400 hover:text-primary hover:bg-primary/10 rounded transition-colors"
+                  className="p-2 text-gray-400 hover:text-primary hover:bg-primary/10 rounded transition-colors touch-manipulation"
                   aria-label="編集"
                 >
-                  <Edit className="w-4 h-4" />
+                  <Edit className="w-5 h-5" />
                 </button>
                 <button
                   onClick={(e) => {
+                    e.preventDefault();
                     e.stopPropagation();
                     if (window.confirm(`「${spot.name}」を削除してもよろしいですか？`)) {
                       onDelete();
                     }
                   }}
-                  className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors"
+                  className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors touch-manipulation"
                   aria-label="削除"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -138,7 +139,11 @@ export function SpotList({
   const [editingSpot, setEditingSpot] = useState<Spot | null>(null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8, // 8px移動するまでドラッグを開始しない
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
