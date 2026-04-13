@@ -64,6 +64,8 @@ export function EditItineraryModal({ isOpen, onClose, itinerary }: EditItinerary
       startDate,
       endDate,
       days: updatedDays,
+      memo: itinerary.memo || '',
+      todos: itinerary.todos || [],
     };
 
     updateItinerary(updatedItinerary);
