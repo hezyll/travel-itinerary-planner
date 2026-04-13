@@ -88,7 +88,7 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
   };
 
   const totalDays = itinerary.days.length;
-  const incompleteTodos = itinerary.todos.filter((t) => !t.completed).length;
+  const incompleteTodos = (itinerary.todos || []).filter((t) => !t.completed).length;
 
   return (
     <div className="space-y-6">
@@ -198,7 +198,7 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
             </Tab.Panel>
             <Tab.Panel className="focus:outline-none">
               <TodoList
-                todos={itinerary.todos}
+                todos={itinerary.todos || []}
                 onAddTodo={handleAddTodo}
                 onUpdateTodo={handleUpdateTodo}
                 onDeleteTodo={handleDeleteTodo}
