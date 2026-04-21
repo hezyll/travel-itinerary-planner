@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import type { Itinerary, ItineraryAction, Spot, TodoItem } from '../types/itinerary';
+import type { Itinerary, ItineraryAction, Spot } from '../types/itinerary';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
 interface ItineraryContextType {
@@ -13,12 +13,6 @@ interface ItineraryContextType {
   updateSpot: (itineraryId: string, dayId: string, spot: Spot) => void;
   deleteSpot: (itineraryId: string, dayId: string, spotId: string) => void;
   reorderSpots: (itineraryId: string, dayId: string, spots: Spot[]) => void;
-  updateMemo: (itineraryId: string, memo: string) => void;
-  addTodo: (itineraryId: string, todo: TodoItem) => void;
-  updateTodo: (itineraryId: string, todo: TodoItem) => void;
-  deleteTodo: (itineraryId: string, todoId: string) => void;
-  toggleTodo: (itineraryId: string, todoId: string) => void;
-  reorderTodos: (itineraryId: string, todos: TodoItem[]) => void;
 }
 
 const ItineraryContext = createContext<ItineraryContextType | undefined>(undefined);
@@ -102,63 +96,6 @@ function itineraryReducer(state: Itinerary[], action: ItineraryAction): Itinerar
         };
       });
 
-    case 'UPDATE_MEMO':
-      return state.map((itinerary) =>
-        itinerary.id === action.payload.itineraryId
-          ? { ...itinerary, memo: action.payload.memo }
-          : itinerary
-      );
-
-    case 'ADD_TODO':
-      return state.map((itinerary) =>
-        itinerary.id === action.payload.itineraryId
-          ? { ...itinerary, todos: [...itinerary.todos, action.payload.todo] }
-          : itinerary
-      );
-
-    case 'UPDATE_TODO':
-      return state.map((itinerary) =>
-        itinerary.id === action.payload.itineraryId
-          ? {
-              ...itinerary,
-              todos: itinerary.todos.map((todo) =>
-                todo.id === action.payload.todo.id ? action.payload.todo : todo
-              ),
-            }
-          : itinerary
-      );
-
-    case 'DELETE_TODO':
-      return state.map((itinerary) =>
-        itinerary.id === action.payload.itineraryId
-          ? {
-              ...itinerary,
-              todos: itinerary.todos.filter((todo) => todo.id !== action.payload.todoId),
-            }
-          : itinerary
-      );
-
-    case 'TOGGLE_TODO':
-      return state.map((itinerary) =>
-        itinerary.id === action.payload.itineraryId
-          ? {
-              ...itinerary,
-              todos: itinerary.todos.map((todo) =>
-                todo.id === action.payload.todoId
-                  ? { ...todo, completed: !todo.completed }
-                  : todo
-              ),
-            }
-          : itinerary
-      );
-
-    case 'REORDER_TODOS':
-      return state.map((itinerary) =>
-        itinerary.id === action.payload.itineraryId
-          ? { ...itinerary, todos: action.payload.todos }
-          : itinerary
-      );
-
     default:
       return state;
   }
@@ -209,30 +146,6 @@ export function ItineraryProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'REORDER_SPOTS', payload: { itineraryId, dayId, spots } });
   };
 
-  const updateMemo = (itineraryId: string, memo: string) => {
-    dispatch({ type: 'UPDATE_MEMO', payload: { itineraryId, memo } });
-  };
-
-  const addTodo = (itineraryId: string, todo: TodoItem) => {
-    dispatch({ type: 'ADD_TODO', payload: { itineraryId, todo } });
-  };
-
-  const updateTodo = (itineraryId: string, todo: TodoItem) => {
-    dispatch({ type: 'UPDATE_TODO', payload: { itineraryId, todo } });
-  };
-
-  const deleteTodo = (itineraryId: string, todoId: string) => {
-    dispatch({ type: 'DELETE_TODO', payload: { itineraryId, todoId } });
-  };
-
-  const toggleTodo = (itineraryId: string, todoId: string) => {
-    dispatch({ type: 'TOGGLE_TODO', payload: { itineraryId, todoId } });
-  };
-
-  const reorderTodos = (itineraryId: string, todos: TodoItem[]) => {
-    dispatch({ type: 'REORDER_TODOS', payload: { itineraryId, todos } });
-  };
-
   const value: ItineraryContextType = {
     itineraries,
     addItinerary,
@@ -243,12 +156,6 @@ export function ItineraryProvider({ children }: { children: ReactNode }) {
     updateSpot,
     deleteSpot,
     reorderSpots,
-    updateMemo,
-    addTodo,
-    updateTodo,
-    deleteTodo,
-    toggleTodo,
-    reorderTodos,
   };
 
   return <ItineraryContext.Provider value={value}>{children}</ItineraryContext.Provider>;

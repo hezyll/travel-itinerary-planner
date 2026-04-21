@@ -20,16 +20,6 @@ export interface Day {
   spots: Spot[];
 }
 
-// Todoアイテムの型定義
-export interface TodoItem {
-  id: string;
-  text: string;
-  completed: boolean;
-  category: 'reservation' | 'packing' | 'other'; // 予約、持ち物、その他
-  order: number;
-  createdAt: string;
-}
-
 // しおりの型定義
 export interface Itinerary {
   id: string;
@@ -39,8 +29,6 @@ export interface Itinerary {
   endDate: string; // YYYY-MM-DD形式
   createdAt: string; // ISO 8601形式
   days: Day[];
-  memo?: string; // 旅行全体のメモ
-  todos: TodoItem[]; // Todoリスト
 }
 
 // カテゴリ設定の型定義
@@ -61,11 +49,6 @@ export type ItineraryAction =
   | { type: 'UPDATE_SPOT'; payload: { itineraryId: string; dayId: string; spot: Spot } }
   | { type: 'DELETE_SPOT'; payload: { itineraryId: string; dayId: string; spotId: string } }
   | { type: 'REORDER_SPOTS'; payload: { itineraryId: string; dayId: string; spots: Spot[] } }
-  | { type: 'UPDATE_MEMO'; payload: { itineraryId: string; memo: string } }
-  | { type: 'ADD_TODO'; payload: { itineraryId: string; todo: TodoItem } }
-  | { type: 'UPDATE_TODO'; payload: { itineraryId: string; todo: TodoItem } }
-  | { type: 'DELETE_TODO'; payload: { itineraryId: string; todoId: string } }
-  | { type: 'TOGGLE_TODO'; payload: { itineraryId: string; todoId: string } }
-  | { type: 'REORDER_TODOS'; payload: { itineraryId: string; todos: TodoItem[] } };
+  | { type: 'REORDER_SPOTS'; payload: { itineraryId: string; dayId: string; spots: Spot[] } };
 
 // Made with Bob
