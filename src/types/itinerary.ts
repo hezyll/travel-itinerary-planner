@@ -29,6 +29,7 @@ export interface Itinerary {
   endDate: string; // YYYY-MM-DD形式
   createdAt: string; // ISO 8601形式
   days: Day[];
+  memo?: string; // 旅行全体のメモ
 }
 
 // カテゴリ設定の型定義
@@ -49,6 +50,6 @@ export type ItineraryAction =
   | { type: 'UPDATE_SPOT'; payload: { itineraryId: string; dayId: string; spot: Spot } }
   | { type: 'DELETE_SPOT'; payload: { itineraryId: string; dayId: string; spotId: string } }
   | { type: 'REORDER_SPOTS'; payload: { itineraryId: string; dayId: string; spots: Spot[] } }
-  | { type: 'REORDER_SPOTS'; payload: { itineraryId: string; dayId: string; spots: Spot[] } };
+  | { type: 'UPDATE_MEMO'; payload: { itineraryId: string; memo: string } };
 
 // Made with Bob

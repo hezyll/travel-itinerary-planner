@@ -40,6 +40,7 @@ export function CreateItineraryModal({ isOpen, onClose }: CreateItineraryModalPr
       endDate,
       createdAt: new Date().toISOString(),
       days: generateDays(startDate, endDate),
+      memo: '',
     };
 
     addItinerary(newItinerary);

@@ -13,6 +13,7 @@ interface ItineraryContextType {
   updateSpot: (itineraryId: string, dayId: string, spot: Spot) => void;
   deleteSpot: (itineraryId: string, dayId: string, spotId: string) => void;
   reorderSpots: (itineraryId: string, dayId: string, spots: Spot[]) => void;
+  updateMemo: (itineraryId: string, memo: string) => void;
 }
 
 const ItineraryContext = createContext<ItineraryContextType | undefined>(undefined);
@@ -96,6 +97,13 @@ function itineraryReducer(state: Itinerary[], action: ItineraryAction): Itinerar
         };
       });
 
+    case 'UPDATE_MEMO':
+      return state.map((itinerary) =>
+        itinerary.id === action.payload.itineraryId
+          ? { ...itinerary, memo: action.payload.memo }
+          : itinerary
+      );
+
     default:
       return state;
   }
@@ -146,6 +154,10 @@ export function ItineraryProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'REORDER_SPOTS', payload: { itineraryId, dayId, spots } });
   };
 
+  const updateMemo = (itineraryId: string, memo: string) => {
+    dispatch({ type: 'UPDATE_MEMO', payload: { itineraryId, memo } });
+  };
+
   const value: ItineraryContextType = {
     itineraries,
     addItinerary,
@@ -156,6 +168,7 @@ export function ItineraryProvider({ children }: { children: ReactNode }) {
     updateSpot,
     deleteSpot,
     reorderSpots,
+    updateMemo,
   };
 
   return <ItineraryContext.Provider value={value}>{children}</ItineraryContext.Provider>;

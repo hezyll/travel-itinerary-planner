@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Tab } from '@headlessui/react';
-import { ArrowLeft, MapPin, Calendar, Edit } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Edit, FileText } from 'lucide-react';
 import { useItineraries } from '../../context/ItineraryContext';
 import { DayTab } from './DayTab';
 import { SpotList } from './SpotList';
+import { MemoEditor } from './MemoEditor';
 import { EditItineraryModal } from '../itinerary/EditItineraryModal';
 import { Button } from '../common/Button';
 import { formatDate, calculateDays } from '../../utils/dateUtils';
@@ -15,7 +16,7 @@ interface ItineraryEditorProps {
 }
 
 export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
-  const { getItinerary, addSpot, updateSpot, deleteSpot, reorderSpots } = useItineraries();
+  const { getItinerary, addSpot, updateSpot, deleteSpot, reorderSpots, updateMemo } = useItineraries();
   const itinerary = getItinerary(itineraryId);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -47,6 +48,10 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
 
   const handleReorderSpots = (dayId: string, spots: Spot[]) => {
     reorderSpots(itineraryId, dayId, spots);
+  };
+
+  const handleSaveMemo = (memo: string) => {
+    updateMemo(itineraryId, memo);
   };
 
   return (
@@ -94,8 +99,26 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
       {/* メインコンテンツ */}
       <div className="bg-white rounded-xl shadow-md p-6">
         <Tab.Group selectedIndex={selectedTab} onChange={setSelectedTab}>
-          <div className="mb-6 -mx-6 px-6">
-            <DayTab days={itinerary.days} />
+          <div className="border-b border-gray-200 mb-6 -mx-6 px-6 overflow-x-auto">
+            <Tab.List className="flex gap-2 min-w-max">
+              <DayTab days={itinerary.days} />
+              <Tab
+                className={({ selected }) =>
+                  `px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+                    selected
+                      ? 'bg-primary text-white shadow-md'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`
+                }
+              >
+                <div className="flex flex-col items-center">
+                  <span className="font-bold flex items-center gap-1">
+                    <FileText className="w-4 h-4" />
+                    メモ
+                  </span>
+                </div>
+              </Tab>
+            </Tab.List>
           </div>
           
           <Tab.Panels>
@@ -110,6 +133,9 @@ export function ItineraryEditor({ itineraryId, onBack }: ItineraryEditorProps) {
                 />
               </Tab.Panel>
             ))}
+            <Tab.Panel className="focus:outline-none">
+              <MemoEditor memo={itinerary.memo || ''} onSave={handleSaveMemo} />
+            </Tab.Panel>
           </Tab.Panels>
         </Tab.Group>
       </div>
